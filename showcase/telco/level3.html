@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse Lane Mobile · 3.5D Foyer Level 3 (Immersive)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1E2033;--muted:#4A4D66;--purple:#6E45CF;--deep:#3E2696;--line:#E6DEFA}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
+#app{position:relative;width:100%;height:100vh;min-height:520px;overflow:hidden;background:linear-gradient(180deg,#faf8ff,#fff)}
+#gl{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;left:16px;top:14px;right:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.hud>*{pointer-events:auto}
+.title{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(110,69,207,.12)}
+.badge{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#5B3CC4}
+.title h1{margin:2px 0 0;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.ctrl{display:flex;gap:8px}
+.ctrl button,.ctrl a{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.95);color:var(--deep);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.lbl{pointer-events:auto;transform:translateY(-50%)}
+.lbl button{min-height:38px;padding:6px 14px 6px 10px;border-radius:999px;border:0;background:rgba(255,255,255,.95);color:var(--deep);font:600 13px Inter,system-ui,sans-serif;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;box-shadow:0 0 0 4px rgba(135,96,220,.18),0 6px 18px rgba(110,69,207,.22)}
+.lbl button .dot{width:10px;height:10px;border-radius:50%;background:#8760DC;animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(135,96,220,.6)}100%{box-shadow:0 0 0 12px rgba(135,96,220,0)}}
+.lbl button.on{background:var(--purple);color:#fff}.lbl button.on .dot{background:#fff}
+.panel{position:absolute;right:16px;top:90px;width:min(360px,calc(100% - 32px));max-height:calc(100% - 110px);overflow:auto;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(62,38,150,.25);display:flex;flex-direction:column;gap:10px;transform:translateX(120%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.panel.open{transform:none}
+.panel .k{margin:0;font-size:12px;font-weight:700;letter-spacing:.1em;color:#5B3CC4}
+.panel h2{margin:0;font-size:22px;font-weight:800}
+.panel p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.panel .cta{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--purple);color:#fff;font-weight:600;text-decoration:none}
+.panel .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer;color:var(--deep)}
+.foot{position:absolute;left:16px;right:16px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.foot>*{pointer-events:auto}
+.foot button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--deep);font:500 13px Inter,system-ui,sans-serif;cursor:pointer}
+.foot .hint{font-size:12px;color:#6A6D84;background:rgba(255,255,255,.85);padding:6px 10px;border-radius:999px}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px;color:var(--muted);pointer-events:none}
+@media (max-width:640px){.lbl button{font-size:11px;min-height:32px;padding:4px 10px 4px 8px}.foot .hint{display:none}.panel{top:auto;bottom:64px;max-height:55%}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app">
+<canvas id="gl" aria-label="3D view of Pulse Lane Mobile, a made-up telco store. Use the buttons to visit each spot."></canvas>
+<div id="msg">Loading the store…</div>
+<div class="hud">
+<div class="title"><div class="badge"><a href="index.html" style="color:#5B3CC4;text-decoration:none">← Showcase</a> · 3.5D Foyer demo · Level 3 Immersive</div><h1>Pulse Lane Mobile</h1></div>
+<div class="ctrl"><button type="button" id="reset">Reset view</button><a id="site" href="#" target="_blank" rel="noopener">Website</a></div>
+</div>
+<aside class="panel" id="panel" aria-live="polite" aria-hidden="true">
+<button type="button" class="x" id="close" aria-label="Close">×</button>
+<p class="k" id="pk"></p><h2 id="pt"></h2><p id="pb"></p>
+<a class="cta" id="pc" href="#" target="_blank" rel="noopener"></a>
+</aside>
+<div class="foot" id="foot"><span class="hint">Drag to look around · scroll or pinch to zoom · tap a label to walk over</span></div>
+</div>
+
+<script type="module">
+/* ===== Edit these links before publishing ===== */
+const WEBSITE_URL = "https://sites.google.com/view/35dfoyer-demo/home";
+const ECOUPONS_URL = "https://sites.google.com/view/ecoupons/home";
+
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const app = document.getElementById('app');
+const canvas = document.getElementById('gl');
+const msg = document.getElementById('msg');
+document.getElementById('site').href = WEBSITE_URL;
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch (e) {
+  msg.textContent = 'This device can’t show the 3D store. Please try the Level 1 or Level 2 foyer instead.';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#f7f4ff');
+scene.fog = new THREE.Fog('#f7f4ff', 18, 34);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+const HOME = { pos: new THREE.Vector3(0, 7.2, 10.5), target: new THREE.Vector3(0, 0.8, -0.3) };
+camera.position.copy(HOME.pos);
+
+const labels = new CSS2DRenderer();
+labels.domElement.style.position = 'absolute';
+labels.domElement.style.inset = '0';
+labels.domElement.style.pointerEvents = 'none';
+app.insertBefore(labels.domElement, document.querySelector('.hud'));
+
+const controls = new OrbitControls(camera, canvas);
+controls.target.copy(HOME.target);
+controls.enableDamping = true;
+controls.minDistance = 4;
+controls.maxDistance = 17;
+controls.minPolarAngle = 0.45;
+controls.maxPolarAngle = 1.32;
+controls.minAzimuthAngle = -0.85;
+controls.maxAzimuthAngle = 0.85;
+controls.enablePan = false;
+
+/* ---------- lights ---------- */
+scene.add(new THREE.HemisphereLight('#ffffff', '#e9e0ff', 0.9));
+const sun = new THREE.DirectionalLight('#ffffff', 1.6);
+sun.position.set(4, 9, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 });
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+const purpleGlow = new THREE.PointLight('#ff7ad9', 6, 9, 2); purpleGlow.position.set(0, 2.4, -2.0); scene.add(purpleGlow);
+const cyanGlow = new THREE.PointLight('#8fe3f5', 4, 7, 2); cyanGlow.position.set(-3.9, 2.0, -3.0); scene.add(cyanGlow);
+const doorGlow = new THREE.PointLight('#9b6bff', 5, 6, 2); doorGlow.position.set(4.6, 1.4, -0.2); scene.add(doorGlow);
+
+/* ---------- materials ---------- */
+const gloss = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08 });
+const iri = new THREE.MeshPhysicalMaterial({ color: '#efe8ff', roughness: 0.15, metalness: 0.1, iridescence: 1, iridescenceIOR: 1.6, iridescenceThicknessRange: [200, 900], clearcoat: 1 });
+const lilac = new THREE.MeshStandardMaterial({ color: '#d9ccff', roughness: 0.5 });
+const pink = new THREE.MeshStandardMaterial({ color: '#fbd6f1', roughness: 0.5 });
+const dark = new THREE.MeshPhysicalMaterial({ color: '#1c1640', roughness: 0.15, clearcoat: 1 });
+const leaf = new THREE.MeshStandardMaterial({ color: '#7fd6a8', roughness: 0.7 });
+const emissive = (c, i = 1.6) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i, roughness: 0.4 });
+
+function canvasTex(w, h, draw, repeat) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+function add(geo, mat, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+const rbox = (w, h, d, r = 0.06) => new RoundedBoxGeometry(w, h, d, 4, r);
+
+/* ---------- room ---------- */
+const PINK = '#ff7ad9', HOT = '#ff2fb3', CYAN = '#3fd8f5', VIO = '#a66bff';
+const tiles = canvasTex(1024, 1024, (g, w, h) => {
+  g.fillStyle = '#f8f7fd'; g.fillRect(0, 0, w, h);
+  const n = 8, s = w / n;
+  for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) {
+    const v = 246 + Math.floor(Math.random() * 6);
+    g.fillStyle = `rgb(${v},${v - 2},${v + 4 > 255 ? 255 : v + 4})`; g.fillRect(i * s + 2, k * s + 2, s - 4, s - 4);
+  }
+  g.fillStyle = '#e6e0f5'; for (let i = 0; i <= n; i++) { g.fillRect(i * s - 1, 0, 2, h); g.fillRect(0, i * s - 1, w, 2); }
+}, [3, 2]);
+const floor = add(new THREE.PlaneGeometry(13, 9), new THREE.MeshPhysicalMaterial({ map: tiles, roughness: 0.25, clearcoat: 0.6 }), 0, 0, 0);
+floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
+
+const wallMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 });
+add(new THREE.BoxGeometry(13, 3.4, 0.2), wallMat, 0, 1.7, -4.6);
+add(new THREE.BoxGeometry(0.2, 3.4, 9), wallMat, -6.6, 1.7, 0);
+add(new THREE.BoxGeometry(13, 0.14, 0.24), iri, 0, 0.07, -4.48);
+add(new THREE.BoxGeometry(13, 0.12, 0.24), iri, 0, 3.36, -4.48);
+
+// light strip
+const bulbs = [];
+const cols3 = [PINK, CYAN, VIO];
+for (let i = 0; i < 24; i++) {
+  const b = add(new THREE.BoxGeometry(0.3, 0.05, 0.05), emissive(cols3[i % 3], 2), -6 + i * 0.52, 3.22, -4.4);
+  b.castShadow = false; bulbs.push(b);
+}
+
+// city window (right)
+const cityTex = canvasTex(512, 300, (g, w, h) => {
+  const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#c9b6ff'); sky.addColorStop(.6, '#ffc7ec'); sky.addColorStop(1, '#fff0fa');
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  let x = 10;
+  while (x < w) { const bw = 30 + Math.random() * 40, bh = 90 + Math.random() * 170; g.fillStyle = ['#b9a6ee', '#d2c3ff', '#c4b2f7'][Math.floor(Math.random() * 3)]; g.fillRect(x, h - bh, bw, bh);
+    g.fillStyle = 'rgba(255,255,255,.7)'; for (let y = h - bh + 12; y < h - 8; y += 18) g.fillRect(x + 6, y, bw - 12, 5); x += bw + 8; }
+});
+add(rbox(3.0, 1.9, 0.12, 0.04), gloss, 4.0, 2.05, -4.48);
+add(new THREE.PlaneGeometry(2.8, 1.7), new THREE.MeshBasicMaterial({ map: cityTex }), 4.0, 2.05, -4.41).castShadow = false;
+
+// brand sign + signal waves
+const signTex = canvasTex(1024, 220, (g, w, h) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#ffb3e6'; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14);
+  g.fillStyle = '#111111'; g.font = '900 88px "Courier New", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('PULSE LANE MOBILE', w / 2, h / 2);
+});
+add(new THREE.BoxGeometry(3.6, 0.78, 0.1), [gloss, gloss, gloss, gloss, new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.4 }), gloss], 0, 2.85, -4.44);
+const waves = [];
+[0.35, 0.6, 0.85].forEach((rad, i) => {
+  const wv = add(new THREE.TorusGeometry(rad, 0.035, 10, 40, Math.PI), emissive(cols3[i], 2), 0, 1.95, -4.38);
+  wv.castShadow = false; waves.push(wv);
+});
+
+/* ---------- spots (groups so clicks anywhere on them work) ---------- */
+const spotGroups = {};
+function spotGroup(id) { const g = new THREE.Group(); g.userData.spot = id; scene.add(g); spotGroups[id] = g; return g; }
+const phoneMat = new THREE.MeshPhysicalMaterial({ color: '#2a2350', roughness: 0.2, clearcoat: 1 });
+const cards = [];
+function phone(parent, x, y, z, tablet, c, ry = 0) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
+  const w = tablet ? 0.5 : 0.26, h = tablet ? 0.38 : 0.5;
+  add(rbox(w, h, 0.04, 0.02), phoneMat, 0, 0, 0, g);
+  const scr = add(new THREE.PlaneGeometry(w - 0.06, h - 0.07), emissive(c, 1.1), 0, 0, 0.022, g);
+  scr.castShadow = false; cards.push(scr);
+  return g;
+}
+
+// device wall (left of back wall)
+const devices = spotGroup('devices');
+add(rbox(4.2, 2.3, 0.14, 0.05), gloss, -3.9, 1.9, -4.46, devices);
+[1.05, 1.75, 2.45].forEach((y, row) => {
+  add(new THREE.BoxGeometry(3.9, 0.05, 0.3), gloss, -3.9, y - 0.32, -4.3, devices);
+  for (let k = 0; k < 6; k++) phone(devices, -5.5 + k * 0.64, y, -4.3, (row + k) % 3 === 2, cols3[(row + k) % 3]);
+});
+const devLabel = canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#5b3cc4'; g.font = '900 40px "Courier New", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('DEVICES', w / 2, h / 2); });
+add(new THREE.PlaneGeometry(1.0, 0.25), new THREE.MeshBasicMaterial({ map: devLabel, transparent: true }), -3.9, 3.17, -4.36, devices).castShadow = false;
+
+// curved concierge desk + robot
+const conc = spotGroup('concierge');
+const pinkDesk = new THREE.MeshPhysicalMaterial({ color: '#ff6fd2', roughness: 0.2, clearcoat: 1, emissive: '#ff4fc4', emissiveIntensity: 0.15 });
+for (let i = -2; i <= 2; i++) {
+  const ang = i * 0.24, R = 3.4;
+  const seg = new THREE.Group(); seg.position.set(Math.sin(ang) * R, 0, -5.7 + Math.cos(ang) * R); seg.rotation.y = ang; conc.add(seg);
+  add(rbox(0.86, 0.95, 0.75, 0.06), pinkDesk, 0, 0.48, 0, seg);
+  add(rbox(0.88, 0.08, 0.8, 0.03), gloss, 0, 0.99, 0, seg);
+}
+add(new THREE.PlaneGeometry(0.26, 0.16), emissive(CYAN, 1.8), 0.9, 1.15, -2.5, conc).rotation.x = -0.4;
+const robot = new THREE.Group(); robot.position.set(0, 0, -3.25); conc.add(robot);
+add(new THREE.CapsuleGeometry(0.28, 0.32, 8, 24), gloss, 0, 1.1, 0, robot);
+add(new THREE.SphereGeometry(0.06, 16, 16), emissive(CYAN, 2.4), 0, 1.15, 0.28, robot);
+for (const s of [-1, 1]) { const arm = add(new THREE.CapsuleGeometry(0.07, 0.22, 6, 12), gloss, s * 0.36, 1.1, 0.02, robot); arm.rotation.z = s * 0.35; }
+const head = new THREE.Group(); head.position.set(0, 1.78, 0); robot.add(head);
+add(rbox(0.78, 0.62, 0.62, 0.26), gloss, 0, 0, 0, head);
+add(rbox(0.6, 0.36, 0.1, 0.04), dark, 0, -0.01, 0.28, head);
+const eyes = [];
+for (const s of [-1, 1]) eyes.push(add(rbox(0.11, 0.11, 0.03, 0.012), emissive(CYAN, 2.6), s * 0.12, 0.03, 0.34, head));
+const smile = add(new THREE.TorusGeometry(0.07, 0.012, 8, 24, Math.PI), emissive(CYAN, 2.2), 0, -0.07, 0.34, head);
+smile.rotation.z = Math.PI;
+for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.07, 0.07, 0.08, 20), emissive(PINK, 0.6), s * 0.42, 0, 0, head).rotation.z = Math.PI / 2;
+
+// plan finder kiosk
+const plans = spotGroup('plans');
+add(rbox(0.32, 1.1, 0.32, 0.08), gloss, 3.0, 0.55, -2.6, plans);
+add(rbox(0.95, 1.25, 0.1, 0.05), phoneMat, 3.0, 1.75, -2.6, plans);
+['#ffffff', '#ffe3f6', '#e6fbff'].forEach((c, i) => {
+  const cd = add(rbox(0.75, 0.28, 0.02, 0.01), emissive(c, 0.6), 3.0, 2.12 - i * 0.36, -2.53, plans); cd.castShadow = false; cards.push(cd);
+});
+
+// try-me device table
+const tryme = spotGroup('tryme');
+add(rbox(2.6, 0.12, 1.0, 0.05), gloss, 0, 0.86, 0.3, tryme);
+add(rbox(2.2, 0.8, 0.6, 0.06), new THREE.MeshStandardMaterial({ color: '#efe9fb', roughness: 0.4 }), 0, 0.42, 0.3, tryme);
+[-0.95, -0.45, 0.05, 0.55].forEach((x, i) => { const p = phone(tryme, x, 0.94, 0.3, false, cols3[i % 3]); p.rotation.x = -Math.PI / 2 + 0.25; p.rotation.z = (i % 2 ? 0.15 : -0.1); });
+const tab = phone(tryme, 1.0, 0.94, 0.3, true, VIO); tab.rotation.x = -Math.PI / 2 + 0.2;
+
+// offers screen (left front)
+const offers = spotGroup('offer');
+const offerTex = canvasTex(400, 400, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#ff7ad9'); gr.addColorStop(1, '#6b5bff'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#fff'; g.font = '900 72px "Courier New", monospace'; g.textAlign = 'center'; g.fillText('BONUS', w / 2, 140); g.fillText('DATA', w / 2, 220);
+  g.beginPath(); g.roundRect(90, 270, 220, 64, 32); g.fill(); g.fillStyle = '#ff2fb3'; g.font = '900 40px "Courier New", monospace'; g.fillText('OFFER', w / 2, 315);
+});
+const og = new THREE.Group(); og.position.set(-5.2, 0, -0.2); og.rotation.y = 0.55; offers.add(og);
+add(rbox(0.28, 1.3, 0.28, 0.08), gloss, 0, 0.65, 0, og);
+add(rbox(1.25, 1.25, 0.1, 0.05), phoneMat, 0, 1.9, 0, og);
+const offerScreen = add(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshStandardMaterial({ map: offerTex, emissive: '#ffffff', emissiveMap: offerTex, emissiveIntensity: 0.9 }), 0, 1.9, 0.056, og);
+offerScreen.castShadow = false; cards.push(offerScreen);
+
+// lounge pods around glass tables, on neon rings
+const lounge = spotGroup('lounge');
+function pod(parent, x, z, cush, face) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = face; parent.add(g);
+  const shell = add(new THREE.SphereGeometry(0.55, 32, 20, Math.PI * 0.15, Math.PI * 1.7, 0, Math.PI * 0.78), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.15, clearcoat: 1, side: THREE.DoubleSide }), 0, 0.62, 0, g);
+  shell.scale.set(1, 1.25, 1); shell.rotation.y = Math.PI;
+  add(new THREE.SphereGeometry(0.42, 24, 16, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: cush, roughness: 0.6 }), 0, 0.55, -0.02, g).scale.set(1, 0.8, 1);
+  add(new THREE.CylinderGeometry(0.25, 0.3, 0.06, 24), gloss, 0, 0.03, 0, g);
+}
+function glassTable(parent, x, z) {
+  add(new THREE.CylinderGeometry(0.45, 0.45, 0.04, 32), new THREE.MeshPhysicalMaterial({ color: '#e6f4ff', transmission: 0.8, roughness: 0.05, transparent: true, opacity: 0.6 }), x, 0.5, z, parent).castShadow = false;
+  add(new THREE.CylinderGeometry(0.05, 0.08, 0.48, 12), lilac, x, 0.25, z, parent);
+}
+for (const [cx, cz] of [[-3.4, 2.5], [3.0, 2.6]]) {
+  [[0.65, PINK], [0.85, CYAN], [1.05, VIO]].forEach(([rad, c]) => {
+    const ring = add(new THREE.RingGeometry(rad * 1.25, rad * 1.25 + 0.06, 64), emissive(c, 1.4), cx, 0.012, cz, lounge);
+    ring.rotation.x = -Math.PI / 2; ring.castShadow = false;
+  });
+  glassTable(lounge, cx, cz);
+  pod(lounge, cx - 0.95, cz - 0.35, PINK, Math.PI / 2 + 0.35);
+  pod(lounge, cx + 0.95, cz - 0.35, CYAN, -Math.PI / 2 - 0.35);
+  pod(lounge, cx, cz + 0.95, VIO, Math.PI);
+}
+
+// plants
+function plant(x, z) {
+  add(new THREE.CylinderGeometry(0.22, 0.17, 0.4, 24), gloss, x, 0.2, z);
+  [[0, 0.62, 0], [0.16, 0.52, 0.08], [-0.15, 0.55, -0.05], [0.05, 0.75, -0.12], [-0.08, 0.7, 0.14]].forEach(([dx, y, dz]) => add(new THREE.SphereGeometry(0.17, 14, 12), leaf, x + dx, y, z + dz));
+}
+plant(-1.9, -3.0); plant(1.9, -3.0); plant(5.6, 3.4); plant(-5.8, 3.4);
+
+// door to the website
+const door = spotGroup('door');
+const doorG = new THREE.Group(); doorG.position.set(4.9, 0, -0.6); doorG.rotation.y = -0.55; door.add(doorG);
+add(rbox(1.3, 2.5, 0.2, 0.06), gloss, 0, 1.25, 0, doorG);
+const doorPanel = add(rbox(1.0, 2.25, 0.08, 0.03), new THREE.MeshStandardMaterial({ color: '#6e45cf', emissive: '#7b4fd6', emissiveIntensity: 0.8, roughness: 0.3 }), 0, 1.15, 0.08, doorG);
+add(new THREE.SphereGeometry(0.05, 12, 12), new THREE.MeshStandardMaterial({ color: '#ffd84a', metalness: 0.6, roughness: 0.3 }), 0.36, 1.1, 0.15, doorG);
+const webSign = canvasTex(512, 112, (g, w, h) => { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(0, 0, w, h, 56); g.fill(); g.strokeStyle = '#c9a8ff'; g.lineWidth = 8; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 52); g.stroke(); g.fillStyle = '#6e45cf'; g.font = '900 56px "Courier New", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('WEBSITE >', w / 2, h / 2 + 3); });
+add(new THREE.PlaneGeometry(1.3, 0.28), new THREE.MeshBasicMaterial({ map: webSign, transparent: true }), 0, 2.72, 0.1, doorG).castShadow = false;
+
+// welcome mat
+const welcome = spotGroup('entrance');
+const matTex = canvasTex(512, 160, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#d9ccff'); gr.addColorStop(.5, '#fbd6f1'); gr.addColorStop(1, '#c8f1ff');
+  g.fillStyle = gr; g.beginPath(); g.roundRect(0, 0, w, h, 30); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = 8; g.beginPath(); g.roundRect(18, 18, w - 36, h - 36, 20); g.stroke();
+  g.fillStyle = '#c2189b'; g.font = '900 64px "Courier New", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('WELCOME', w / 2, h / 2 + 4);
+});
+const mat = add(new THREE.PlaneGeometry(1.8, 0.56), new THREE.MeshStandardMaterial({ map: matTex, transparent: true, roughness: 0.9 }), 0, 0.015, 3.7, welcome);
+mat.rotation.x = -Math.PI / 2; mat.castShadow = false;
+
+const steam = [];   // (no coffee machine in this lobby)
+
+/* ---------- spot data, labels and panel ---------- */
+const SPOTS = [
+  { id: 'entrance', label: 'Welcome mat', at: [0, 0.4, 3.7], view: [0, 4.5, 8.5], k: 'WELCOME', t: 'You\u2019re in the store foyer', b: 'Open [STORE HOURS]. Look around, ask the concierge, or use the purple door to go straight to the website. It\u2019s always one step away.' },
+  { id: 'concierge', label: 'Concierge desk', at: [0, 2.6, -2.6], view: [0.5, 2.9, 1.6], k: 'ASK THE CONCIERGE', t: 'Hi! How can I help?', b: 'Try: \u201cWhich plan suits me?\u201d \u00b7 \u201cIs there coverage at my address?\u201d \u00b7 \u201cCan I book a specialist?\u201d In a pilot, a staff member or AI concierge would answer here.' },
+  { id: 'devices', label: 'Device wall', at: [-3.9, 3.0, -4.3], view: [-2.8, 3.0, 0.2], k: 'DEVICE WALL', t: 'The latest phones and tablets', b: 'Browse the current range side by side. Tap through to the website for full specs, colours and prices.', url: WEBSITE_URL, cta: 'See devices on the website' },
+  { id: 'plans', label: 'Plan finder', at: [3.0, 2.7, -2.6], view: [2.0, 2.9, 1.6], k: 'PLAN FINDER', t: 'Find your plan in three taps', b: 'Answer three quick questions about data, calls and budget, and the plan finder suggests plans to compare. Plan details and prices stay on the website so they\u2019re always current.', url: WEBSITE_URL, cta: 'Compare plans on the website' },
+  { id: 'tryme', label: 'Try-me table', at: [0, 1.4, 0.3], view: [1.2, 3.0, 4.2], k: 'TRY BEFORE YOU BUY', t: 'Hands-on with the demo devices', b: 'Pick up a demo phone and see how it feels. Book a time in store to try your favourite with a specialist.' },
+  { id: 'offer', label: 'Offers screen', at: [-5.2, 2.85, -0.2], view: [-2.8, 2.8, 3.4], k: 'SAMPLE OFFER', t: 'Bonus data on new plans', b: '[OFFER DETAILS]. Save it to your phone wallet and it applies when you sign up, in store or online.', url: ECOUPONS_URL, cta: 'Save to wallet (eCoupons demo)' },
+  { id: 'lounge', label: 'Lounge pods', at: [-3.4, 1.7, 2.5], view: [-1.2, 3.2, 6.3], k: 'CHAT \u00b7 WAIT YOUR TURN', t: 'Take a seat', b: 'Join the queue and relax in a lounge pod. You\u2019ll be called when a specialist is free, and you can keep browsing while you wait.' },
+  { id: 'door', label: 'To the website', at: [4.9, 3.15, -0.6], view: [2.6, 2.8, 3.2], k: 'TWO WAYS IN', t: 'Back to the website', b: 'Walk through this door to return to the regular site: same business, the other way in.', url: WEBSITE_URL, cta: 'Go to the website' }
+];
+const panel = document.getElementById('panel');
+const btns = {};
+const foot = document.getElementById('foot');
+for (const s of SPOTS) {
+  const wrap = document.createElement('div'); wrap.className = 'lbl';
+  const b = document.createElement('button'); b.type = 'button';
+  b.innerHTML = '<span class="dot"></span>' + s.label; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', (e) => { e.stopPropagation(); openSpot(s.id); });
+  wrap.appendChild(b); btns[s.id] = b;
+  const obj = new CSS2DObject(wrap); obj.position.set(...s.at); scene.add(obj);
+  const lb = document.createElement('button'); lb.type = 'button'; lb.textContent = s.label;
+  lb.addEventListener('click', () => openSpot(s.id)); foot.appendChild(lb);
+}
+let fly = null;
+function flyTo(pos, target) {
+  fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos.clone(), t1: target.clone(), s: performance.now() };
+}
+function openSpot(id) {
+  const s = SPOTS.find((x) => x.id === id);
+  for (const k in btns) { btns[k].classList.toggle('on', k === id); btns[k].setAttribute('aria-pressed', k === id ? 'true' : 'false'); }
+  document.getElementById('pk').textContent = s.k;
+  document.getElementById('pt').textContent = s.t;
+  document.getElementById('pb').textContent = s.b;
+  const c = document.getElementById('pc');
+  if (s.url) { c.style.display = ''; c.href = s.url; c.textContent = s.cta; } else c.style.display = 'none';
+  panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
+  const tgt = new THREE.Vector3(s.at[0], Math.min(s.at[1], 1.4), s.at[2]);
+  flyTo(new THREE.Vector3(...s.view), tgt);
+}
+document.getElementById('close').addEventListener('click', () => {
+  panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true');
+  for (const k in btns) btns[k].classList.remove('on');
+});
+document.getElementById('reset').addEventListener('click', () => flyTo(HOME.pos, HOME.target));
+
+// click on objects in the scene
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let downAt = null;
+canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  for (const hit of ray.intersectObjects(Object.values(spotGroups), true)) {
+    let o = hit.object; while (o && !o.userData.spot) o = o.parent;
+    if (o) { openSpot(o.userData.spot); break; }
+  }
+});
+
+/* ---------- resize & animate ---------- */
+function resize() {
+  const w = app.clientWidth, h = app.clientHeight;
+  renderer.setSize(w, h, false); labels.setSize(w, h);
+  camera.aspect = w / h;
+  camera.fov = w < h ? 58 : 42;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize); resize();
+
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock = new THREE.Clock();
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+let blinkAt = 2;
+function tick() {
+  const t = clock.getElapsedTime();
+  if (fly) {
+    const k = Math.min(1, (performance.now() - fly.s) / 1200), e = reduce ? 1 : ease(k);
+    camera.position.lerpVectors(fly.p0, fly.p1, e);
+    controls.target.lerpVectors(fly.t0, fly.t1, e);
+    if (k >= 1) fly = null;
+  }
+  if (!reduce) {
+    robot.position.y = Math.sin(t * 2) * 0.05;
+    head.rotation.y = Math.sin(t * 0.7) * 0.25;
+    if (t > blinkAt) { const p = (t - blinkAt) / 0.15; const sy = p < 1 ? 1 - Math.sin(p * Math.PI) * 0.9 : 1; eyes.forEach((e) => (e.scale.y = sy)); if (p >= 1) blinkAt = t + 3 + Math.random() * 3; }
+    bulbs.forEach((b, i) => (b.material.emissiveIntensity = 1.2 + Math.sin(t * 2 + i * 0.9) * 0.9));
+    cards.forEach((c, i) => (c.material.emissiveIntensity = 0.7 + Math.sin(t * 2.2 + i) * 0.35));
+    doorPanel.material.emissiveIntensity = 0.7 + Math.sin(t * 1.8) * 0.25;
+    waves.forEach((w, i) => (w.material.emissiveIntensity = 1.2 + Math.sin(t * 3 - i * 0.9) * 1.0));
+    steam.forEach((s) => { const p = (t * 0.35 + s.userData.t) % 1; s.position.set(Math.sin(p * 9 + s.userData.t * 6) * 0.06, 1.85 + p * 0.7, -3.4); s.scale.setScalar(0.6 + p * 1.6); s.material.opacity = 0.45 * (1 - p); });
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  labels.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+msg.remove();
+tick();
+</script>
+</body>
+</html>

@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torque Lane Auto · 3.5D Foyer Level 1 (Interactive)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1E2033;--muted:#4A4D66;--purple:#6E45CF;--deep:#3E2696;--line:#E6DEFA}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.badge{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#5B3CC4}
+h1{margin:2px 0 0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.ctrl{display:flex;gap:8px}
+.ctrl button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--deep);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.ctrl button[aria-pressed="true"]{background:var(--purple);color:#fff;border-color:var(--purple)}
+.stage{position:relative;aspect-ratio:8/5;border-radius:20px;overflow:hidden;border:5px solid #D9CCF7;background:#fff;box-shadow:0 18px 50px rgba(123,79,214,.15)}
+.stage svg{position:absolute;inset:-2%;width:104%;height:104%}
+.stage svg g[id^="l"]{transition:transform .25s ease-out}
+/* ambient animation */
+.bulb{animation:twinkle 2.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+.boat{animation:bob 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(3px) rotate(-2deg)}}
+.steam{stroke-dasharray:60;animation:steam 2.4s linear infinite}
+@keyframes steam{0%{stroke-dashoffset:60;opacity:0}30%{opacity:.9}100%{stroke-dashoffset:-60;opacity:0}}
+#robot{animation:hover 3s ease-in-out infinite}
+@keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.card{animation:pulse 2.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+.door{animation:door 3s ease-in-out infinite}
+@keyframes door{0%,100%{opacity:1}50%{opacity:.82}}
+/* hotspots */
+.hs{position:absolute;transform:translate(-50%,-50%);min-height:40px;padding:6px 14px 6px 10px;border-radius:999px;border:0;background:rgba(255,255,255,.95);color:var(--deep);font:600 13px Inter,system-ui,sans-serif;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 0 0 4px rgba(135,96,220,.18),0 6px 18px rgba(110,69,207,.2);transition:transform .2s,box-shadow .2s;white-space:nowrap}
+.hs .dot{width:10px;height:10px;border-radius:50%;background:#8760DC;box-shadow:0 0 0 0 rgba(135,96,220,.6);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(135,96,220,.6)}100%{box-shadow:0 0 0 12px rgba(135,96,220,0)}}
+.hs:hover,.hs:focus-visible{transform:translate(-50%,-50%) scale(1.08);box-shadow:0 0 0 6px rgba(135,96,220,.3),0 10px 26px rgba(110,69,207,.35);outline:none}
+.hs.on{background:var(--purple);color:#fff}.hs.on .dot{background:#fff}
+.hs.end{transform:translate(-100%,-50%)}.hs.end:hover,.hs.end:focus-visible{transform:translate(-100%,-50%) scale(1.08)}
+/* guide bubble */
+.bubble{position:absolute;left:56%;top:13%;max-width:24%;background:#fff;border:2px solid #D9CCF7;border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:14px;line-height:1.4;box-shadow:0 8px 24px rgba(110,69,207,.18);transition:opacity .3s;min-height:42px}
+/* panel */
+.panel{position:absolute;top:4%;right:3%;max-height:92%;width:min(360px,44%);background:rgba(255,255,255,.97);border-radius:18px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(62,38,150,.25);padding:20px;display:flex;flex-direction:column;gap:10px;transform:translateX(115%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:auto}
+.panel.open{transform:none}
+.panel .k{margin:0;font-size:12px;font-weight:700;letter-spacing:.1em;color:#5B3CC4}
+.panel h2{margin:0;font-size:22px;font-weight:800}
+.panel p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.panel .cta{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--purple);color:#fff;font-weight:600;text-decoration:none}
+.panel .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;cursor:pointer;color:var(--deep)}
+.list{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.list button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--deep);font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
+.note{margin:10px 0 0;font-size:13px;color:#6A6D84}
+@media (max-width:640px){.hs{font-size:11px;min-height:34px;padding:4px 10px 4px 8px}.bubble{display:none}.panel{width:auto;left:3%;top:auto;height:62%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.holo{animation:holo 3s ease-in-out infinite}@keyframes holo{0%,100%{opacity:1}50%{opacity:.55}}.lift{animation:lift 6s ease-in-out infinite}@keyframes lift{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.screen{animation:pulse 3.2s ease-in-out infinite}
+#scene *,.bubble{animation:none!important}.bubble{display:none}.hs .dot{animation:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<div><div class="badge"><a href="index.html" style="color:#5B3CC4;font-weight:700;text-decoration:none">← Showcase</a> &nbsp;·&nbsp; 3.5D Foyer demo · Level 1 Interactive</div><h1>Torque Lane Auto</h1></div>
+
+</div>
+<div class="stage" id="stage">
+<svg xmlns="http://www.w3.org/2000/svg" id="scene" role="img" aria-label="Torque Lane Auto, a made-up mechanic workshop foyer" width="100%" viewBox="0 0 960 600">
+<defs><filter id="glow" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="soft"><feGaussianBlur stdDeviation="10"/></filter><linearGradient id="shop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f49"/><stop offset="1" stop-color="#5b616c"/></linearGradient><linearGradient id="floor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9ebee"/><stop offset=".5" stop-color="#f3f4f6"/><stop offset="1" stop-color="#e4e7eb"/></linearGradient><linearGradient id="wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#f4f5f7"/></linearGradient><linearGradient id="cpanel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f36"/><stop offset="1" stop-color="#1e2127"/></linearGradient><linearGradient id="orangeband" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ff6a00"/></linearGradient><radialGradient id="gloss" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef0f3"/><stop offset="1" stop-color="#cfd4da"/></radialGradient></defs>
+<g id="lwall">
+<rect x="0" y="0" width="960" height="196" fill="url(#wall)" />
+<rect x="0" y="0" width="960" height="10" fill="#2b2f36" />
+<rect x="0" y="186" width="960" height="12" fill="#2b2f36" />
+<rect x="0" y="184" width="960" height="3" fill="#ff7a1a" filter="url(#glow)"/>
+<polygon class="bulb" style="animation-delay:0.0s" points="56,16 68,24 92,24 104,16 92,10 68,10" fill="none" stroke="#ffffff" stroke-width="3" filter="url(#glow)"/>
+<polygon class="bulb" style="animation-delay:0.3s" points="216,16 228,24 252,24 264,16 252,10 228,10" fill="none" stroke="#ffffff" stroke-width="3" filter="url(#glow)"/>
+<polygon class="bulb" style="animation-delay:0.6s" points="376,16 388,24 412,24 424,16 412,10 388,10" fill="none" stroke="#ffffff" stroke-width="3" filter="url(#glow)"/>
+<polygon class="bulb" style="animation-delay:0.9s" points="536,16 548,24 572,24 584,16 572,10 548,10" fill="none" stroke="#ffffff" stroke-width="3" filter="url(#glow)"/>
+<polygon class="bulb" style="animation-delay:1.2s" points="696,16 708,24 732,24 744,16 732,10 708,10" fill="none" stroke="#ffffff" stroke-width="3" filter="url(#glow)"/>
+<polygon class="bulb" style="animation-delay:1.5s" points="856,16 868,24 892,24 904,16 892,10 868,10" fill="none" stroke="#ffffff" stroke-width="3" filter="url(#glow)"/>
+<rect x="26" y="30" width="300" height="150" rx="6" fill="url(#shop)" stroke="#2b2f36" stroke-width="5" />
+<g class="lift">
+<rect x="70" y="70" width="10" height="104" fill="#ff7a1a" />
+<rect x="280" y="70" width="10" height="104" fill="#ff7a1a" />
+<rect x="70" y="128" width="220" height="7" fill="#c9ced6" />
+<path d="M98 124 L110 98 Q120 86 150 86 L210 86 Q236 86 248 100 L268 110 Q278 114 278 124 Z" fill="#dfe3e8" stroke="#2a2d35" stroke-width="3"/>
+<path d="M120 100 L132 92 L172 92 L172 104 Z M180 92 L214 92 L232 104 L180 104 Z" fill="#8fc7ff" stroke="#2a2d35" stroke-width="2"/>
+<circle cx="132" cy="124" r="12" fill="#1b1d22" stroke="#2a2d35" stroke-width="2"/><circle cx="132" cy="124" r="5" fill="#9aa3ad"/>
+<circle cx="238" cy="124" r="12" fill="#1b1d22" stroke="#2a2d35" stroke-width="2"/><circle cx="238" cy="124" r="5" fill="#9aa3ad"/>
+</g>
+<rect x="44" y="150" width="4" height="22" fill="#9aa3ad" />
+<rect x="54" y="150" width="4" height="22" fill="#9aa3ad" />
+<rect x="64" y="150" width="4" height="22" fill="#9aa3ad" />
+<rect x="74" y="150" width="4" height="22" fill="#9aa3ad" />
+<rect x="84" y="150" width="4" height="22" fill="#9aa3ad" />
+<rect x="94" y="150" width="4" height="22" fill="#9aa3ad" />
+<rect x="104" y="150" width="4" height="22" fill="#9aa3ad" />
+<rect x="250" y="150" width="60" height="24" fill="#d24b14" />
+<rect x="254" y="154" width="52" height="4" fill="#f3a06a" />
+<rect x="40" y="30" width="3" height="150" fill="rgba(255,255,255,.35)" />
+<rect x="176" y="30" width="3" height="150" fill="rgba(255,255,255,.35)" />
+<text x="176" y="26" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="10" fill="#555b66" >WORKSHOP</text>
+<rect x="340" y="26" width="280" height="60" rx="10" fill="#ffffff" stroke="#ff7a1a" stroke-width="4" />
+<text x="480" y="65" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="24" fill="#111111" letter-spacing="1">TORQUE LANE AUTO</text>
+<rect x="632" y="30" width="310" height="150" rx="8" fill="url(#cpanel)" stroke="#2b2f36" stroke-width="4" />
+<rect class="holo" style="animation-delay:0.00s" x="642" y="40" width="88" height="62" rx="6" fill="none" stroke="#3aa8ff" stroke-width="3" filter="url(#glow)"/>
+<rect class="holo" style="animation-delay:0.35s" x="744" y="40" width="88" height="62" rx="6" fill="none" stroke="#3aa8ff" stroke-width="3" filter="url(#glow)"/>
+<rect class="holo" style="animation-delay:0.70s" x="846" y="40" width="88" height="62" rx="6" fill="none" stroke="#3aa8ff" stroke-width="3" filter="url(#glow)"/>
+<rect class="holo" style="animation-delay:1.05s" x="642" y="110" width="88" height="62" rx="6" fill="none" stroke="#3aa8ff" stroke-width="3" filter="url(#glow)"/>
+<rect class="holo" style="animation-delay:1.40s" x="744" y="110" width="88" height="62" rx="6" fill="none" stroke="#3aa8ff" stroke-width="3" filter="url(#glow)"/>
+<rect class="holo" style="animation-delay:1.75s" x="846" y="110" width="88" height="62" rx="6" fill="none" stroke="#3aa8ff" stroke-width="3" filter="url(#glow)"/>
+<circle cx="686" cy="71" r="24" fill="#1b1d22" stroke="#2a2d35" stroke-width="2"/>
+<circle cx="686" cy="71" r="13.2" fill="#9aa3ad" stroke="#2a2d35" stroke-width="2"/>
+<line x1="686" y1="71" x2="698.0" y2="71.0" stroke="#2a2d35" stroke-width="2"/>
+<line x1="686" y1="71" x2="689.7" y2="82.4" stroke="#2a2d35" stroke-width="2"/>
+<line x1="686" y1="71" x2="676.3" y2="78.1" stroke="#2a2d35" stroke-width="2"/>
+<line x1="686" y1="71" x2="676.3" y2="63.9" stroke="#2a2d35" stroke-width="2"/>
+<line x1="686" y1="71" x2="689.7" y2="59.6" stroke="#2a2d35" stroke-width="2"/>
+<circle cx="686" cy="71" r="3.6" fill="#2a2d35"/>
+<circle cx="788" cy="71" r="22" fill="#1b1d22" stroke="#2a2d35" stroke-width="2"/>
+<circle cx="788" cy="71" r="12.1" fill="#9aa3ad" stroke="#2a2d35" stroke-width="2"/>
+<line x1="788" y1="71" x2="799.0" y2="71.0" stroke="#2a2d35" stroke-width="2"/>
+<line x1="788" y1="71" x2="791.4" y2="81.5" stroke="#2a2d35" stroke-width="2"/>
+<line x1="788" y1="71" x2="779.1" y2="77.5" stroke="#2a2d35" stroke-width="2"/>
+<line x1="788" y1="71" x2="779.1" y2="64.5" stroke="#2a2d35" stroke-width="2"/>
+<line x1="788" y1="71" x2="791.4" y2="60.5" stroke="#2a2d35" stroke-width="2"/>
+<circle cx="788" cy="71" r="3.3" fill="#2a2d35"/>
+<rect x="866" y="54" width="48" height="34" rx="4" fill="#2f6fd6" stroke="#2a2d35" stroke-width="2"/><rect x="874" y="48" width="8" height="6" fill="#c9ced6"/><rect x="898" y="48" width="8" height="6" fill="#c9ced6"/>
+<text x="890" y="76" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="10" fill="#ffffff" >12V</text>
+<circle cx="686" cy="141" r="20" fill="#b7bec7" stroke="#2a2d35" stroke-width="2"/><circle cx="686" cy="141" r="7" fill="#7a828c"/>
+<rect x="758" y="126" width="14" height="28" rx="3" fill="#ffb347" stroke="#2a2d35" stroke-width="2"/>
+<rect x="778" y="130" width="14" height="28" rx="3" fill="#ff7a1a" stroke="#2a2d35" stroke-width="2"/>
+<rect x="798" y="126" width="14" height="28" rx="3" fill="#d24b14" stroke="#2a2d35" stroke-width="2"/>
+<path d="M866 160 l14 -26 l14 26 z M894 160 l14 -26 l14 26 z" fill="#c9ced6" stroke="#2a2d35" stroke-width="2"/>
+<text x="787" y="176" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="10" fill="#ffb347" >PARTS</text>
+</g>
+<g id="lfloor">
+<rect x="0" y="198" width="960" height="402" fill="url(#floor)" />
+<rect x="0" y="198" width="960" height="1.5" fill="#d7dbe0" />
+<rect x="60" y="198" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="180" y="198" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="300" y="198" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="420" y="198" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="540" y="198" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="660" y="198" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="780" y="198" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="900" y="198" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="0" y="258" width="960" height="1.5" fill="#d7dbe0" />
+<rect x="0" y="258" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="120" y="258" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="240" y="258" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="360" y="258" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="480" y="258" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="600" y="258" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="720" y="258" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="840" y="258" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="0" y="318" width="960" height="1.5" fill="#d7dbe0" />
+<rect x="60" y="318" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="180" y="318" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="300" y="318" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="420" y="318" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="540" y="318" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="660" y="318" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="780" y="318" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="900" y="318" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="0" y="378" width="960" height="1.5" fill="#d7dbe0" />
+<rect x="0" y="378" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="120" y="378" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="240" y="378" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="360" y="378" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="480" y="378" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="600" y="378" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="720" y="378" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="840" y="378" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="0" y="438" width="960" height="1.5" fill="#d7dbe0" />
+<rect x="60" y="438" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="180" y="438" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="300" y="438" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="420" y="438" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="540" y="438" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="660" y="438" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="780" y="438" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="900" y="438" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="0" y="498" width="960" height="1.5" fill="#d7dbe0" />
+<rect x="0" y="498" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="120" y="498" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="240" y="498" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="360" y="498" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="480" y="498" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="600" y="498" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="720" y="498" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="840" y="498" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="0" y="558" width="960" height="1.5" fill="#d7dbe0" />
+<rect x="60" y="558" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="180" y="558" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="300" y="558" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="420" y="558" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="540" y="558" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="660" y="558" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="780" y="558" width="1.5" height="60" fill="#d7dbe0" />
+<rect x="900" y="558" width="1.5" height="60" fill="#d7dbe0" />
+<ellipse cx="120" cy="260" rx="120" ry="6" fill="#ffffff" opacity=".7"/>
+<ellipse cx="520" cy="330" rx="160" ry="6" fill="#ffffff" opacity=".7"/>
+<ellipse cx="760" cy="280" rx="100" ry="6" fill="#ffffff" opacity=".7"/>
+<ellipse cx="300" cy="520" rx="140" ry="6" fill="#ffffff" opacity=".7"/>
+<path d="M480 560 L480 300" stroke="#ff7a1a" stroke-width="5" stroke-dasharray="18 14" opacity=".7"/>
+<rect x="40" y="380" width="300" height="160" rx="8" fill="#3a3f49" stroke="#2a2d35" stroke-width="3"/>
+<polygon points="65,430 83,460 65,490 47,460" fill="none" stroke="#ff7a1a" stroke-width="2" opacity=".8"/>
+<polygon points="115,430 133,460 115,490 97,460" fill="none" stroke="#ff7a1a" stroke-width="2" opacity=".8"/>
+<polygon points="165,430 183,460 165,490 147,460" fill="none" stroke="#ff7a1a" stroke-width="2" opacity=".8"/>
+<polygon points="215,430 233,460 215,490 197,460" fill="none" stroke="#ff7a1a" stroke-width="2" opacity=".8"/>
+<polygon points="265,430 283,460 265,490 247,460" fill="none" stroke="#ff7a1a" stroke-width="2" opacity=".8"/>
+<polygon points="315,430 333,460 315,490 297,460" fill="none" stroke="#ff7a1a" stroke-width="2" opacity=".8"/>
+<ellipse cx="480" cy="276" rx="200" ry="30" fill="#ff7a1a" opacity=".16" filter="url(#soft)"/>
+</g>
+<g id="lback">
+<g id="robot">
+<ellipse cx="480" cy="204" rx="44" ry="8" fill="#ff7a1a" opacity=".3" filter="url(#soft)"/>
+<rect x="456" y="172" width="48" height="34" rx="16" fill="url(#gloss)" stroke="#2a2d35" stroke-width="3" />
+<circle cx="480" cy="188" r="5" fill="#ff7a1a" filter="url(#glow)"/>
+<rect x="444" y="118" width="72" height="58" rx="24" fill="url(#gloss)" stroke="#2a2d35" stroke-width="4" />
+<rect x="454" y="132" width="52" height="30" rx="14" fill="#1b1d22" stroke="#2a2d35" stroke-width="2" />
+<rect class="eye" x="464" y="140" width="10" height="10" rx="3" fill="#7fd8ff" filter="url(#glow)"/><rect class="eye" x="486" y="140" width="10" height="10" rx="3" fill="#7fd8ff" filter="url(#glow)"/>
+<path d="M472 154 q8 6 16 0" fill="none" stroke="#7fd8ff" stroke-width="2.5"/>
+<rect x="438" y="136" width="8" height="16" rx="4" fill="#ff7a1a" stroke="#2a2d35" stroke-width="2" />
+<rect x="514" y="136" width="8" height="16" rx="4" fill="#ff7a1a" stroke="#2a2d35" stroke-width="2" />
+<rect x="454" y="124" width="20" height="5" rx="2" fill="#ffffff" opacity=".9"/>
+</g>
+<polygon points="330,200 630,200 640,214 320,214" fill="#d7dbe0" stroke="#2a2d35" stroke-width="3"/>
+<polygon points="320,214 640,214 628,272 332,272" fill="url(#cpanel)" stroke="#2a2d35" stroke-width="3"/>
+<polygon class="card" points="340,250 620,250 616,258 344,258" fill="#ff7a1a" filter="url(#glow)"/>
+<polygon points="560,214 640,214 628,272 590,272" fill="#ff7a1a" opacity=".9" stroke="#2a2d35" stroke-width="2"/>
+<text x="450" y="240" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="13" fill="#ffffff" >SERVICE</text>
+<rect x="372" y="186" width="34" height="22" rx="2" fill="#2b2f36" stroke="#2a2d35" stroke-width="2" />
+<rect x="375" y="189" width="28" height="14" fill="#3aa8ff" filter="url(#glow)"/>
+<ellipse cx="722" cy="366" rx="34" ry="7" fill="#ff7a1a" opacity=".3" filter="url(#soft)"/>
+<rect x="712" y="284" width="20" height="80" rx="4" fill="#c9ced6" stroke="#2a2d35" stroke-width="3" />
+<rect x="670" y="214" width="104" height="74" rx="6" fill="#2b2f36" stroke="#2a2d35" stroke-width="4" />
+<rect class="card" style="animation-delay:0.00s" x="678" y="224" width="88" height="11" rx="3" fill="#3a3f49"/>
+<rect x="682" y="227" width="26" height="5" fill="#7fd8ff" />
+<rect x="714" y="227" width="46" height="5" fill="#8a929c" />
+<rect class="card" style="animation-delay:0.45s" x="678" y="239" width="88" height="11" rx="3" fill="#3a3f49"/>
+<rect x="682" y="242" width="26" height="5" fill="#ffb347" />
+<rect x="714" y="242" width="46" height="5" fill="#8a929c" />
+<rect class="card" style="animation-delay:0.90s" x="678" y="254" width="88" height="11" rx="3" fill="#3a3f49"/>
+<rect x="682" y="257" width="26" height="5" fill="#7fd8ff" />
+<rect x="714" y="257" width="46" height="5" fill="#8a929c" />
+<rect class="card" style="animation-delay:1.35s" x="678" y="269" width="88" height="11" rx="3" fill="#3a3f49"/>
+<rect x="682" y="272" width="26" height="5" fill="#ff7a1a" />
+<rect x="714" y="272" width="46" height="5" fill="#8a929c" />
+<text x="722" y="302" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="9" fill="#111111" >BOOKINGS</text>
+</g>
+<g id="lfront">
+<ellipse cx="120.0" cy="436" rx="66.0" ry="7" fill="#2a2d35" opacity=".18"/>
+<rect x="60" y="390" width="120" height="26" rx="6" fill="#22252b" stroke="#2a2d35" stroke-width="3" />
+<rect x="60" y="414" width="120" height="20" rx="4" fill="#2b2f36" stroke="#2a2d35" stroke-width="3" />
+<rect x="64" y="430" width="112" height="3" fill="#ff7a1a" filter="url(#glow)"/>
+<rect x="66" y="396" width="34" height="18" rx="4" fill="#ff7a1a" stroke="#2a2d35" stroke-width="2" />
+<rect x="106" y="396" width="34" height="18" rx="4" fill="#3a3f49" stroke="#2a2d35" stroke-width="2" />
+<rect x="146" y="396" width="34" height="18" rx="4" fill="#ff7a1a" stroke="#2a2d35" stroke-width="2" />
+<rect x="66" y="434" width="4" height="6" fill="#9aa3ad" />
+<rect x="170" y="434" width="4" height="6" fill="#9aa3ad" />
+<ellipse cx="260.0" cy="436" rx="66.0" ry="7" fill="#2a2d35" opacity=".18"/>
+<rect x="200" y="390" width="120" height="26" rx="6" fill="#22252b" stroke="#2a2d35" stroke-width="3" />
+<rect x="200" y="414" width="120" height="20" rx="4" fill="#2b2f36" stroke="#2a2d35" stroke-width="3" />
+<rect x="204" y="430" width="112" height="3" fill="#ff7a1a" filter="url(#glow)"/>
+<rect x="206" y="396" width="34" height="18" rx="4" fill="#ff7a1a" stroke="#2a2d35" stroke-width="2" />
+<rect x="246" y="396" width="34" height="18" rx="4" fill="#3a3f49" stroke="#2a2d35" stroke-width="2" />
+<rect x="286" y="396" width="34" height="18" rx="4" fill="#ff7a1a" stroke="#2a2d35" stroke-width="2" />
+<rect x="206" y="434" width="4" height="6" fill="#9aa3ad" />
+<rect x="310" y="434" width="4" height="6" fill="#9aa3ad" />
+<rect x="110" y="478" width="160" height="40" rx="4" fill="#3a3f49" stroke="#2a2d35" stroke-width="3" />
+<rect x="116" y="484" width="148" height="4" fill="#9aa3ad" />
+<rect x="130" y="470" width="30" height="10" rx="2" fill="#ffffff" stroke="#2a2d35" stroke-width="2"/><rect x="200" y="466" width="14" height="14" rx="3" fill="#ffffff" stroke="#2a2d35" stroke-width="2"/>
+<text x="190" y="376" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="10" fill="#555b66" >LOUNGE</text>
+<ellipse cx="700" cy="508" rx="44" ry="8" fill="#ff7a1a" opacity=".3" filter="url(#soft)"/>
+<polygon points="664,500 684,400 716,400 736,500" fill="#ffffff" stroke="#2a2d35" stroke-width="3"/>
+<polygon class="card" points="674,488 690,412 710,412 726,488" fill="url(#orangeband)" filter="url(#glow)"/>
+<text x="700" y="440" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="9" fill="#ffffff" >SERVICE</text>
+<text x="700" y="456" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="11" fill="#ffffff" >OFFER</text>
+<rect x="684" y="464" width="32" height="12" rx="6" fill="#ffffff"/>
+<text x="700" y="474" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="8" fill="#ff7a1a" >SAVE</text>
+<ellipse cx="820" cy="476" rx="34" ry="12" fill="#1b1d22" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="820" cy="474" rx="14" ry="5" fill="#5b616c"/>
+<ellipse cx="820" cy="458" rx="34" ry="12" fill="#1b1d22" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="820" cy="456" rx="14" ry="5" fill="#5b616c"/>
+<ellipse cx="820" cy="440" rx="34" ry="12" fill="#1b1d22" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="820" cy="438" rx="14" ry="5" fill="#5b616c"/>
+<rect x="290" y="226" width="30" height="26" rx="6" fill="#ffffff" stroke="#2a2d35" stroke-width="3" />
+<ellipse cx="288" cy="208" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="304" cy="202" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="318" cy="210" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="302" cy="220" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="294" cy="224" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="314" cy="224" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<rect x="20" y="556" width="30" height="26" rx="6" fill="#ffffff" stroke="#2a2d35" stroke-width="3" />
+<ellipse cx="18" cy="538" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="34" cy="532" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="48" cy="540" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="32" cy="550" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="24" cy="554" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="44" cy="554" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<rect x="560" y="546" width="30" height="26" rx="6" fill="#ffffff" stroke="#2a2d35" stroke-width="3" />
+<ellipse cx="558" cy="528" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="574" cy="522" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="588" cy="530" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="572" cy="540" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="564" cy="544" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<ellipse cx="584" cy="544" rx="12" ry="9" fill="#6cc48e" stroke="#2a2d35" stroke-width="2"/>
+<rect x="862" y="226" width="86" height="210" rx="8" fill="#ffffff" stroke="#2a2d35" stroke-width="4" />
+<rect x="872" y="236" width="66" height="196" rx="0" fill="#6e45cf" stroke="#c9a8ff" stroke-width="4" class="door" filter="url(#glow)"/>
+<rect x="880" y="246" width="50" height="80" rx="0" fill="#8760dc" stroke="#2a2d35" stroke-width="2" />
+<rect x="880" y="336" width="50" height="86" rx="0" fill="#8760dc" stroke="#2a2d35" stroke-width="2" />
+<circle cx="926" cy="336" r="4" fill="#ffd84a" stroke="#2a2d35" stroke-width="2"/>
+<rect x="850" y="196" width="110" height="24" rx="12" fill="#ffffff" stroke="#c9a8ff" stroke-width="3" />
+<text x="905" y="213" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="12" fill="#6e45cf" filter="url(#glow)">WEBSITE &gt;</text>
+<rect x="410" y="560" width="140" height="34" rx="6" fill="#2b2f36" stroke="#ff7a1a" stroke-width="4" />
+<rect x="418" y="566" width="124" height="22" rx="4" fill="#3a3f49" stroke="#5b616c" stroke-width="2" />
+<text x="480" y="582" text-anchor="middle" font-family="Courier New, monospace" font-weight="900" font-size="13" fill="#ffb347" >WELCOME</text>
+<rect x="380" y="594" width="200" height="6" fill="#2b2f36" />
+</g></svg>
+<div class="bubble" id="bubble" aria-live="polite"></div>
+<div id="spots"></div>
+<aside class="panel" id="panel" aria-live="polite" aria-hidden="true">
+<button type="button" class="x" id="close" aria-label="Close">×</button>
+<p class="k" id="pk"></p><h2 id="pt"></h2><p id="pb"></p>
+<a class="cta" id="pc" href="#" target="_blank" rel="noopener"></a>
+</aside>
+</div>
+<div class="list" id="list" aria-label="Everything in this foyer"></div>
+<p class="note">A made-up mechanic workshop for demonstration. The website is always one click away.</p>
+</div>
+<script>
+/* Edit these links before publishing */
+var WEBSITE_URL = "https://sites.google.com/view/35dfoyer-demo/home";
+var ECOUPONS_URL = "https://sites.google.com/view/ecoupons/home";
+var SPOTS = [
+{
+"id": "entrance",
+"label": "Welcome mat",
+"x": 50,
+"y": 91,
+"k": "WELCOME",
+"t": "Welcome to the workshop foyer",
+"b": "Open [WORKSHOP HOURS]. Look around, talk to the service desk, or use the purple door to go straight to the website. It\u2019s always one step away.",
+"say": "G\u2019day! Welcome to Torque Lane Auto."
+},
+{
+"id": "counter",
+"label": "Service counter",
+"x": 50,
+"y": 50,
+"k": "SERVICE DESK",
+"t": "G\u2019day! How can I help?",
+"b": "Try: \u201cCan I book a service?\u201d \u00b7 \u201cIs my car ready?\u201d \u00b7 \u201cDo you fit tyres?\u201d In a pilot, a staff member or AI attendant would answer here.",
+"url": "WEBSITE",
+"cta": "Book on the website",
+"say": "Booking a service, or checking on your car?"
+},
+{
+"id": "window",
+"label": "Workshop window",
+"x": 18,
+"y": 33,
+"k": "WORKSHOP VIEW",
+"t": "Watch the workshop",
+"b": "A glass view into the workshop. In a pilot, customers could check on their own car here, with progress updates from the team.",
+"say": "That\u2019s the workshop through the glass."
+},
+{
+"id": "parts",
+"label": "Parts display",
+"x": 82,
+"y": 33,
+"k": "PARTS & ACCESSORIES",
+"t": "Tyres, batteries and accessories",
+"b": "Browse the range on display. Prices, fitting and availability are on the website so they\u2019re always current.",
+"url": "WEBSITE",
+"cta": "See parts on the website",
+"say": "Need tyres or a new battery?"
+},
+{
+"id": "booking",
+"label": "Booking board",
+"x": 75,
+"y": 64,
+"k": "BOOK A SERVICE",
+"t": "Pick a time that suits",
+"b": "See available service times at a glance and choose one that works for you. Bookings are confirmed on the website.",
+"url": "WEBSITE",
+"cta": "Book a service on the website",
+"say": "Here are today\u2019s open service times."
+},
+{
+"id": "lounge",
+"label": "Customer lounge",
+"x": 20,
+"y": 58,
+"k": "WAIT IN COMFORT",
+"t": "Take a seat while you wait",
+"b": "Relax in the customer lounge while your car is worked on. You\u2019ll be called as soon as it\u2019s ready.",
+"say": "Grab a seat. We\u2019ll call you when it\u2019s done."
+},
+{
+"id": "offer",
+"label": "Service offer",
+"x": 73,
+"y": 87,
+"k": "SAMPLE OFFER",
+"t": "This month\u2019s service offer",
+"b": "[SERVICE OFFER]. Save it to your phone wallet and it applies when you pay at the counter or online.",
+"url": "ECOUPONS",
+"cta": "Save to wallet (eCoupons demo)",
+"say": "Don\u2019t miss this month\u2019s offer."
+},
+{
+"id": "door",
+"label": "To the website",
+"x": 98,
+"y": 60,
+"end": true,
+"k": "TWO WAYS IN",
+"t": "Back to the website",
+"b": "Walk through this door to return to the regular site: same workshop, the other way in.",
+"url": "WEBSITE",
+"cta": "Go to the website",
+"say": "The website is through that door."
+}
+];
+var URLS={WEBSITE:WEBSITE_URL,ECOUPONS:ECOUPONS_URL};
+var spotsEl=document.getElementById("spots"),listEl=document.getElementById("list"),panel=document.getElementById("panel"),bubble=document.getElementById("bubble");
+var active=null,btns={};
+SPOTS.forEach(function(s){
+ var b=document.createElement("button");b.type="button";b.className="hs"+(s.end?" end":"");
+ b.style.left=s.x+"%";b.style.top=s.y+"%";
+ b.innerHTML='<span class="dot"></span>'+s.label;b.setAttribute("aria-pressed","false");
+ b.onclick=function(){open(s.id)};b.onmouseenter=function(){say(s.say)};b.onfocus=function(){say(s.say)};
+ spotsEl.appendChild(b);btns[s.id]=b;
+ var l=document.createElement("button");l.type="button";l.textContent=s.label;l.onclick=function(){open(s.id)};listEl.appendChild(l);
+});
+function open(id){
+ var s=SPOTS.filter(function(x){return x.id===id})[0];active=id;
+ Object.keys(btns).forEach(function(k){btns[k].classList.toggle("on",k===id);btns[k].setAttribute("aria-pressed",k===id?"true":"false")});
+ document.getElementById("pk").textContent=s.k;document.getElementById("pt").textContent=s.t;document.getElementById("pb").textContent=s.b;
+ var c=document.getElementById("pc");if(s.url){c.style.display="";c.href=URLS[s.url];c.textContent=s.cta}else{c.style.display="none"}
+ panel.classList.add("open");panel.setAttribute("aria-hidden","false");chime();
+}
+document.getElementById("close").onclick=function(){panel.classList.remove("open");panel.setAttribute("aria-hidden","true");Object.keys(btns).forEach(function(k){btns[k].classList.remove("on")})};
+/* guide: typewriter */
+var tt=null;
+function say(msg){clearInterval(tt);var i=0;bubble.textContent="";tt=setInterval(function(){bubble.textContent=msg.slice(0,++i);if(i>=msg.length)clearInterval(tt)},28)}
+var intro=["G\u2019day! Welcome to Torque Lane Auto.","Tap a label to explore.","The website is always through the purple door."],ii=0;
+say(intro[0]);var introT=setInterval(function(){ii++;if(ii>=intro.length){clearInterval(introT);return}say(intro[ii])},3200);
+/* parallax */
+var stage=document.getElementById("stage"),L={};
+stage.addEventListener("pointermove",function(e){var r=stage.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
+ Object.keys(L).forEach(function(id){var g=document.getElementById(id);if(g)g.style.transform="translate("+(-dx*L[id])+"px,"+(-dy*L[id]*.6)+"px)"})});
+stage.addEventListener("pointerleave",function(){Object.keys(L).forEach(function(id){var g=document.getElementById(id);if(g)g.style.transform=""})});
+/* ambient sound: generated in the browser, off until the visitor turns it on */
+var ctx=null,master=null,on=false;
+function startAudio(){
+ ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+ var len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0),last=0;
+ for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5}
+ var n=ctx.createBufferSource();n.buffer=buf;n.loop=true;var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=500;var ng=ctx.createGain();ng.gain.value=.35;n.connect(lp);lp.connect(ng);ng.connect(master);n.start();
+ [261.6,329.6,392,493.9].forEach(function(f,k){var o=ctx.createOscillator();o.type="sine";o.frequency.value=f;var g=ctx.createGain();g.gain.value=.018;var lfo=ctx.createOscillator();lfo.frequency.value=.07+k*.03;var lg=ctx.createGain();lg.gain.value=.012;lfo.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(master);o.start();lfo.start()});
+}
+function chime(){if(!on||!ctx)return;var o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.setValueAtTime(880,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(1320,ctx.currentTime+.12);g.gain.setValueAtTime(.08,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.5);o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+.5)}
+var _unused=function(){
+ if(!ctx)startAudio();on=!on;if(ctx.state==="suspended")ctx.resume();
+ master.gain.setTargetAtTime(on?.6:0,ctx.currentTime,.4);this.setAttribute("aria-pressed",on?"true":"false");this.textContent=on?"Sound on":"Sound off";
+};
+</script>
+</body>
+</html>
