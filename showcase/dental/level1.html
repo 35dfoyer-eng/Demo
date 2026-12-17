@@ -60,6 +60,25 @@ h1{margin:2px 0 0;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .holo{animation:holo 4s ease-in-out infinite}@keyframes holo{0%,100%{opacity:1}50%{opacity:.7}}
 .screen{animation:pulse 3.2s ease-in-out infinite}
 #scene *,.bubble{animation:none!important}.bubble{display:none}.hs .dot{animation:none}
+.promo{position:absolute;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 8px 4px;border-radius:12px;background:rgba(255,255,255,.96);border:2px solid #ff5c9a;color:#1E2033;text-decoration:none;box-shadow:0 0 0 3px rgba(255,92,154,.18),0 6px 16px rgba(255,92,154,.3);transform:translate(-50%,-50%);z-index:2}
+.promo img{width:40px;height:40px;display:block}
+.promo .lbl{font:800 10px/1.2 Inter,system-ui,sans-serif;color:#d81b60}
+.promo .new{position:absolute;top:-9px;right:-14px;transform:rotate(12deg);background:#ff2f6d;color:#fff;font:900 9px Inter,system-ui,sans-serif;letter-spacing:.06em;padding:2px 6px;border-radius:999px;box-shadow:0 3px 8px rgba(255,47,109,.4)}
+.promo .tip{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translate(-50%,4px);white-space:nowrap;background:#1E2033;color:#fff;font:700 12px/1.3 Inter,system-ui,sans-serif;padding:7px 12px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.promo .tip small{display:block;font-weight:500;font-size:11px;color:#ffd1e3}
+.promo:hover .tip,.promo:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
+.promo:hover,.promo:focus-visible{outline:none;box-shadow:0 0 0 5px rgba(255,92,154,.3),0 8px 20px rgba(255,92,154,.45)}
+.promo.anim{animation:promo 2.4s ease-in-out infinite}
+@keyframes promo{0%,100%{box-shadow:0 0 0 3px rgba(255,92,154,.18),0 6px 16px rgba(255,92,154,.3)}50%{box-shadow:0 0 0 7px rgba(255,92,154,.08),0 6px 18px rgba(255,92,154,.5)}}
+
+/* icon only: no white badge */
+.promo{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.promo img{width:48px!important;height:48px!important;filter:drop-shadow(0 3px 6px rgba(255,47,109,.35)) drop-shadow(0 0 1px #fff);transition:transform .2s}
+.promo .lbl{color:#d81b60;font-size:11px!important;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}
+.promo .new{top:-8px!important;right:-16px!important}
+.promo:hover img,.promo:focus-visible img{filter:drop-shadow(0 4px 10px rgba(255,47,109,.55)) drop-shadow(0 0 1px #fff);transform:scale(1.08)}
+.promo.anim{animation:promo2 2.4s ease-in-out infinite!important}
+@keyframes promo2{0%,100%{filter:none}50%{filter:drop-shadow(0 0 8px rgba(255,92,154,.55))}}
 </style>
 </head>
 <body>
@@ -458,7 +477,7 @@ var SPOTS = [
 "t": "Brochures and health tips",
 "b": "Pick up a brochure on caring for your teeth, or save today\u2019s offer: [NEW PATIENT OFFER]. Saved offers sit in your phone wallet until your visit.",
 "url": "ECOUPONS",
-"cta": "Save offer to wallet (eCoupons demo)",
+"cta": "Upload to Coupon Wallet",
 "say": "Take a brochure home with you."
 },
 {
@@ -478,7 +497,9 @@ var SPOTS = [
 var URLS={WEBSITE:WEBSITE_URL,ECOUPONS:ECOUPONS_URL};
 var spotsEl=document.getElementById("spots"),listEl=document.getElementById("list"),panel=document.getElementById("panel"),bubble=document.getElementById("bubble");
 var active=null,btns={};
+var PROMO={id:"tips",x:83.4,y:71.8};
 SPOTS.forEach(function(s){
+ if(s.id===PROMO.id){var p=document.createElement("a");p.className="promo";p.href=ECOUPONS_URL;p.target="_blank";p.rel="noopener";p.style.left=PROMO.x+"%";p.style.top=PROMO.y+"%";p.innerHTML='<span class="new">NEW</span><img src="../../assets/coupon-wallet.png" alt=""><span class="lbl">eCoupons</span><span class="tip">Upload to Coupon Wallet<small>'+s.t+'</small></span>';p.setAttribute("aria-label","New: upload "+s.t+" to your Coupon Wallet. Opens the eCoupons site.");p.onmouseenter=function(){say(s.say)};spotsEl.appendChild(p);var l0=document.createElement("button");l0.type="button";l0.textContent=s.label;l0.onclick=function(){open(s.id)};listEl.appendChild(l0);return;}
  var b=document.createElement("button");b.type="button";b.className="hs"+(s.end?" end":"");
  b.style.left=s.x+"%";b.style.top=s.y+"%";
  b.innerHTML='<span class="dot"></span>'+s.label;b.setAttribute("aria-pressed","false");

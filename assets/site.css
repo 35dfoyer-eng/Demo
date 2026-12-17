@@ -52,6 +52,8 @@ h3{font-family:Arial,sans-serif;font-weight:700;font-size:24px}
 .say{position:relative;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:14px 14px 14px 4px;padding:12px 16px;font-size:17px;line-height:1.4;max-width:340px}
 .say strong{color:var(--ink)}
 
+.new-badge{position:absolute;top:-10px;right:-12px;transform:rotate(10deg);background:#ff2f6d;color:#fff;font-size:12px;font-weight:900;letter-spacing:.08em;padding:3px 9px;border-radius:999px}
+
 .foot{border-top:1px solid var(--line);padding:30px 0 40px;margin-top:70px}
 .foot p{margin:4px 0;color:var(--muted);font-size:15px}
 .foot em{color:var(--body)}
