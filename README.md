@@ -23,7 +23,7 @@ build.py                    Regenerates index.html and the showcase hubs (python
 
 ## 1. Before publishing
 
-The website links in every demo already point to https://sites.google.com/view/35dfoyer-demo/home.
+The website links in every demo already point to https://sites.google.com/view/35dfoyer-demo/welcome.
 To change it later, edit `WEBSITE_URL` near the top of the script in each `level1.html`, `level2.html` and `level3.html`.
 
 The same files work on GitHub Pages or on your own Linux hosting: upload the whole folder as it is.
@@ -51,3 +51,11 @@ opens it in a new browser tab, which is best for the Level 3 3D café.
 Build each new level as its own file in that business's folder (for example
 `showcase/dental/level1.html`), then in `build.py` set that business's `live=True`
 (or extend it per level) and run `python3 build.py`.
+
+## Contact Us form (Book a discovery workshop)
+
+`contact.html` sends each request by email to 35dfoyer@gmail.com through FormSubmit (formsubmit.co), a free form-to-email service.
+After you upload it, send one test request yourself: FormSubmit emails 35dfoyer@gmail.com an activation link first, and
+requests are delivered only after that link is clicked. Visitors then see `thanks.html`.
+
+Live address for the Google Sites "Book a discovery workshop" button: https://35dfoyer-eng.github.io/Demo/contact.html

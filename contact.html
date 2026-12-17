@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a discovery workshop · 3.5D Foyer</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="bar"><div class="wrap">
+<a class="brand" href="index.html"><img src="assets/logo-objects.png" alt="" width="40" height="40">3.5D Foyer</a>
+<nav aria-label="Showcases">
+<a href="showcase/telco/index.html">Telco Company</a><a href="showcase/dental/index.html">Dental Clinic</a><a href="showcase/mechanic/index.html">Mechanic Workshop</a><a href="showcase/cafe/index.html">Harbour Lane Café</a>
+<a href="" target="_blank" rel="noopener" title="Open this page in a new tab">Full screen ↗</a>
+</nav>
+</div></header>
+<main class="wrap" style="padding:40px 28px 0;max-width:860px">
+<p class="eyebrow">Contact us</p>
+<h1 style="font-size:clamp(32px,4.4vw,50px);margin-top:8px">Book a discovery workshop</h1>
+<p class="lead" style="margin-top:14px">Tell us a little about your business and what you’d like to explore. We’ll get back to you to arrange a time. A workshop is a conversation about your customers and goals, with no commitment to a pilot.</p>
+<form class="form card" action="https://formsubmit.co/35dfoyer@gmail.com" method="POST" style="margin-top:28px">
+<input type="hidden" name="_subject" value="New discovery workshop request – 3.5D Foyer">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_next" value="https://35dfoyer-eng.github.io/Demo/thanks.html">
+<input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="row">
+<div class="field"><label for="f-name">Full name <span class="req">*</span></label><input id="f-name" name="Full name" type="text" autocomplete="name" required></div>
+<div class="field"><label for="f-org">Business or organisation name <span class="req">*</span></label><input id="f-org" name="Business or organisation" type="text" autocomplete="organization" required></div>
+</div>
+<div class="row">
+<div class="field"><label for="f-email">Email <span class="req">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+<div class="field"><label for="f-phone">Phone <span class="opt">(optional)</span></label><input id="f-phone" name="Phone" type="tel" autocomplete="tel"></div>
+</div>
+<div class="row">
+<div class="field"><label for="f-sector">Industry or business sector <span class="req">*</span></label><select id="f-sector" name="Industry or sector" required><option value="">Choose one</option><option>Retail</option><option>Hospitality and cafés</option><option>Tourism</option><option>Real estate</option><option>Financial services</option><option>Professional services</option><option>Education and training</option><option>Health and wellness (including dental)</option><option>Automotive and mechanical</option><option>Telecommunications</option><option>Community or not-for-profit</option><option>Other</option></select></div>
+<div class="field"><label for="f-web">Website <span class="opt">(optional)</span></label><input id="f-web" name="Website" type="url" placeholder="https://" autocomplete="url"></div>
+</div>
+<div class="field"><label for="f-interest">Primary interest in the 3.5D Foyer <span class="req">*</span></label><select id="f-interest" name="Primary interest" required><option value="">Choose one</option><option>Exploring the 3.5D Foyer concept</option><option>Level 1 Interactive foyer (low-risk start)</option><option>Level 2 Enhanced foyer</option><option>Level 3 Immersive 3D foyer</option><option>Level 4 Shared virtual environment</option><option>eCoupons and the Coupon Wallet</option><option>Joining a pilot program</option><option>Industry or technology partnership</option></select></div>
+<div class="field"><label for="f-msg">What would you like to discuss?</label><textarea id="f-msg" name="What they would like to discuss" rows="5" placeholder="For example: your shop or office, your customers, a campaign or launch you have coming up, or questions about eCoupons."></textarea></div>
+<fieldset class="field"><legend>Preferred workshop format <span class="req">*</span></legend>
+<label class="choice"><input type="radio" name="Preferred workshop format" value="Phone call" required> Phone call</label>
+<label class="choice"><input type="radio" name="Preferred workshop format" value="Virtual meeting"> Virtual meeting (video call)</label>
+<label class="choice"><input type="radio" name="Preferred workshop format" value="In person at the client's shop or office" id="f-inperson"> In person, at your shop or office</label>
+</fieldset>
+<div class="field" id="f-loc-wrap" hidden><label for="f-loc">Shop or office location (suburb and state)</label><input id="f-loc" name="Location for in-person workshop" type="text" autocomplete="address-level2"></div>
+<div class="field"><label for="f-times">Preferred days or times <span class="opt">(optional)</span></label><input id="f-times" name="Preferred days or times" type="text" placeholder="For example: weekday mornings"></div>
+<label class="choice consent"><input type="checkbox" name="Consent to be contacted" value="Yes" required> I agree to be contacted about this request. <span class="req">*</span></label>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px"><button class="btn primary" type="submit">Send request</button><span class="muted" style="font-size:15px">Fields marked * are required.</span></div>
+</form>
+<p class="muted" style="font-size:14px;margin-top:14px">Your details are used only to respond to this request.</p>
+</main>
+<script>
+(function(){var w=document.getElementById('f-loc-wrap');document.querySelectorAll('input[name="Preferred workshop format"]').forEach(function(r){r.addEventListener('change',function(){w.hidden=!document.getElementById('f-inperson').checked})})})();
+</script>
+<footer class="foot"><div class="wrap">
+<p><em>Illustrative sample businesses: colours, robot style and displays would follow each client’s own branding.</em></p>
+<p><em>Concept images for illustration only — not product screenshots or real client brands.</em></p>
+<p>3.5D Foyer &nbsp;|&nbsp; Preliminary concept pitch &nbsp;|&nbsp; One website. Two ways in.</p>
+<p style="margin-top:14px;display:flex;flex-wrap:wrap;gap:12px"><a class="btn primary" href="contact.html">Book a discovery workshop</a><a class="btn ghost" href="https://sites.google.com/view/35dfoyer-demo/welcome" target="_top">← Back to the 3.5D Foyer main website</a></p>
+</div></footer>
+</body>
+</html>
